@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="description" content="Relatório público e simples do canal usando YouTube Data API v3, sem login." />
+    <title>YouTube Report</title>
+    <link rel="icon" href="icon/statistics.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#overview" aria-label="Ir para visão geral">
+          <span class="brand-mark" aria-hidden="true">▶</span>
+          <span class="brand-copy">YouTube <strong>Report</strong></span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Navegação principal">
+          <a href="#overview">Visão geral</a>
+          <a href="#performance">Desempenho</a>
+          <a href="#videos">Vídeos</a>
+          <a href="#data-notes">Sobre os dados</a>
+        </nav>
+
+        <div class="top-actions">
+          <div class="sync-meta" aria-live="polite">
+            <span id="status-dot" class="status-dot loading" aria-hidden="true"></span>
+            <span id="updated-at">Carregando dados</span>
+          </div>
+          <a id="channel-link" class="icon-button" target="_blank" rel="noopener noreferrer" aria-label="Abrir canal no YouTube" title="Abrir canal no YouTube">↗</a>
+          <button id="refresh-button" class="button primary" type="button">
+            <span class="refresh-icon" aria-hidden="true">↻</span>
+            <span>Atualizar</span>
+          </button>
+        </div>
+      </div>
+      <div id="loading-line" class="loading-line active" aria-hidden="true"><span></span></div>
+    </header>
+
+    <main class="container">
+      <section id="setup" class="setup hidden" aria-live="polite"></section>
+
+      <section id="overview" class="hero section-anchor">
+        <div class="channel-head">
+          <div id="avatar" class="avatar skeleton"></div>
+          <div class="channel-copy">
+            <div class="hero-kicker">
+              <span class="eyebrow">Painel público</span>
+              <span class="privacy-pill">Sem login</span>
+            </div>
+            <h1 id="channel-title">Carregando canal…</h1>
+            <p id="channel-description" class="muted">Conectando à YouTube Data API v3.</p>
+          </div>
+        </div>
+        <div class="report-state">
+          <span class="report-label">Status</span>
+          <strong id="load-status">Preparando relatório…</strong>
+          <span class="report-help">Dados públicos do canal</span>
+        </div>
+      </section>
+
+      <section aria-label="Principais métricas">
+        <div id="metrics-primary" class="metrics-primary">
+          <article class="metric-card featured skeleton-card"></article>
+          <article class="metric-card skeleton-card"></article>
+          <article class="metric-card skeleton-card"></article>
+          <article class="metric-card skeleton-card"></article>
+        </div>
+        <div id="metrics-secondary" class="metrics-secondary" aria-label="Indicadores complementares">
+          <div class="mini-metric skeleton-line"></div>
+          <div class="mini-metric skeleton-line"></div>
+          <div class="mini-metric skeleton-line"></div>
+          <div class="mini-metric skeleton-line"></div>
+        </div>
+      </section>
+
+      <section class="section-block" aria-labelledby="executive-title">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Leitura rápida</span>
+            <h2 id="executive-title">O que merece sua atenção</h2>
+          </div>
+          <p class="section-description">Sinais calculados apenas com dados públicos — sem inventar métricas privadas do YouTube Studio.</p>
+        </div>
+        <div class="executive-grid">
+          <article class="panel insight-panel">
+            <div id="insights" class="insights">
+              <div class="empty">Calculando destaques…</div>
+            </div>
+          </article>
+          <article id="performance" class="panel ranking-panel section-anchor">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">Ranking</span>
+                <h3>Vídeos com mais visualizações</h3>
+              </div>
+              <span class="microcopy">Acumulado público</span>
+            </div>
+            <div id="top-chart" class="bar-chart"><div class="empty">Carregando ranking…</div></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-block" aria-labelledby="recent-title">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Últimas publicações</span>
+            <h2 id="recent-title">Desempenho recente</h2>
+          </div>
+          <p class="section-description">O selo compara a velocidade de views/dia do vídeo com a mediana do próprio canal.</p>
+        </div>
+        <div id="recent-strip" class="recent-strip"><div class="empty">Carregando vídeos…</div></div>
+      </section>
+
+      <section id="videos" class="section-block section-anchor" aria-labelledby="videos-title">
+        <div class="section-heading table-heading">
+          <div>
+            <span class="eyebrow">Biblioteca pública</span>
+            <h2 id="videos-title">Todos os vídeos</h2>
+          </div>
+          <span id="table-summary" class="section-description">Carregando catálogo…</span>
+        </div>
+
+        <article class="panel videos-panel">
+          <div class="table-toolbar">
+            <label class="search-box">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <span class="sr-only">Pesquisar vídeo</span>
+              <input id="video-search" type="search" placeholder="Pesquisar por título" autocomplete="off" />
+            </label>
+            <div class="toolbar-selects">
+              <label>
+                <span class="sr-only">Filtrar por período</span>
+                <select id="video-period">
+                  <option value="all">Todo o período</option>
+                  <option value="30">Últimos 30 dias</option>
+                  <option value="90">Últimos 90 dias</option>
+                  <option value="365">Último ano</option>
+                </select>
+              </label>
+              <label>
+                <span class="sr-only">Ordenar vídeos</span>
+                <select id="video-sort">
+                  <option value="date">Mais recentes</option>
+                  <option value="views">Mais vistos</option>
+                  <option value="viewsDay">Mais views/dia</option>
+                  <option value="engagement">Maior engajamento</option>
+                  <option value="likes">Mais likes</option>
+                  <option value="comments">Mais comentários</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="table-wrap" aria-label="Tabela de vídeos">
+            <table>
+              <thead>
+                <tr>
+                  <th>Vídeo</th>
+                  <th>Publicado</th>
+                  <th>Views</th>
+                  <th>Views/dia</th>
+                  <th>Likes</th>
+                  <th>Comentários</th>
+                  <th>Duração</th>
+                  <th>Engaj.</th>
+                </tr>
+              </thead>
+              <tbody id="videos-body"><tr><td colspan="8" class="empty-cell">Carregando…</td></tr></tbody>
+            </table>
+          </div>
+
+          <div id="mobile-video-list" class="mobile-video-list" aria-live="polite"></div>
+
+          <div class="table-footer">
+            <span id="table-count" class="muted compact"></span>
+            <button id="show-more" class="button secondary hidden" type="button">Mostrar mais vídeos</button>
+          </div>
+        </article>
+      </section>
+
+      <section id="data-notes" class="section-block section-anchor" aria-labelledby="data-title">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Transparência</span>
+            <h2 id="data-title">O que estes números significam</h2>
+          </div>
+        </div>
+        <div class="notes-grid">
+          <details class="note-card" open>
+            <summary>O que está disponível sem login</summary>
+            <p>Inscritos públicos, visualizações do canal, quantidade de vídeos, títulos, thumbnails, datas, duração, views, likes e comentários. Médias, medianas, rankings, views/dia e engajamento são calculados localmente no navegador.</p>
+          </details>
+          <details class="note-card">
+            <summary>O que não aparece neste painel</summary>
+            <p>Tempo assistido, retenção, CTR, receita, impressões e origem de tráfego pertencem ao YouTube Analytics/Studio e exigem OAuth. Este painel não fabrica estimativas para essas métricas.</p>
+          </details>
+          <details class="note-card">
+            <summary>Como interpretar views/dia</summary>
+            <p>É uma média simples: views acumuladas divididas pela idade do vídeo em dias. Ajuda a comparar vídeos de idades diferentes, mas não representa a evolução real diária das visualizações.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Somente leitura pública · nenhuma conta Google é conectada.</span>
+      <span id="request-note">YouTube Data API v3</span>
+    </footer>
+
+    <script type="module" src="script.js"></script>
+  </body>
+</html>
